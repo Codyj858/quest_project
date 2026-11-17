@@ -20,5 +20,7 @@ def create_app(config_name):
 
     from .routes import quests_bp
     app.register_blueprint(quests_bp)
+    
+    from . import models
 
     return app
