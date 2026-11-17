@@ -19,8 +19,10 @@ def create_app(config_name):
     migrate.init_app(app, db)
 
     from .routes import quests_bp
+    from .auth_routes import auth_bp
     app.register_blueprint(quests_bp)
-    
+    app.register_blueprint(auth_bp)
+
     from . import models
 
     return app

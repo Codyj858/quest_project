@@ -1,0 +1,60 @@
+from flask import Blueprint, jsonify, request, current_app
+from questing.models import db, User
+
+MIN_USERNAME = 3
+MAX_USERNAME = 80
+MIN_PASSWORD = 8
+MAX_PASSWORD = 128
+
+auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+
+@auth_bp.post("/register")
+def register():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    password = data.get("password")
+
+    if not username or not password:
+        return jsonify(
+            {
+            "error": {
+                "code": "INVALID_INPUT",
+                "message": "username and password required"
+            }
+        }), 400
+
+    if len(username) < MIN_USERNAME or len(username) > MAX_USERNAME:
+        return jsonify({
+            "error": {
+                "code": "INVALID_INPUT",
+                "message": f"username must be between {MIN_USERNAME} and {MAX_USERNAME} characters"
+            }
+        }), 400
+
+    if len(password) < MIN_PASSWORD or len(password) > MAX_PASSWORD:
+        return jsonify({
+            "error": {
+                "code": "INVALID_INPUT",
+                "message": f"password must be between {MIN_PASSWORD} and {MAX_PASSWORD} characters"
+            }
+        }), 400
+
+    if User.query.filter_by(username=username).first():
+            return jsonify({
+                "error": {
+                    "code": "USERNAME_TAKEN",
+                    "message": "username already in use"
+                }
+            }), 409
+    
+    user = User(username=username)
+    user.set_password(password)
+    db.session.add(user)
+    db.session.commit()
+
+
+    return jsonify({
+        "id": user.id,
+        "username": user.username,
+        "created_at": user.created_at.isoformat()
+        }), 201
