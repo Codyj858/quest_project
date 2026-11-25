@@ -1,4 +1,5 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request, g, current_app
+import jwt
 
 quests_bp = Blueprint("quests", __name__)
 
@@ -6,3 +7,36 @@ quests_bp = Blueprint("quests", __name__)
 @quests_bp.get("/health")
 def health():
     return jsonify({"status": "users ok"})
+
+def require_auth(f):
+    def wrapper(*args, **kwargs):
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.lower().startswith("bearer "):
+            return jsonify({"error": "Missing or invalid token"}), 401
+
+        token = auth_header.split(" ", 1)[1]
+
+        try:
+            payload = jwt.decode(
+                token,
+                current_app.config["JWT_SECRET_KEY"],
+                algorithms=["HS256"]
+            )
+        except jwt.ExpiredSignatureError as e:
+            print("JWT EXPIRED:", repr(e))
+            return jsonify({"error": "Token has expired. Please log in again."}), 401
+        except jwt.InvalidTokenError as e:
+            print("JWT ERROR:", repr(e))
+            return jsonify({"error": "Invalid token"}), 401
+
+        g.user_id = int(payload.get("sub"))
+        g.role = payload.get("role")
+
+        return f(*args, **kwargs)
+    return wrapper
+
+
+@quests_bp.route("/quests", methods=["POST"])
+@require_auth
+def create_quest():
+    return jsonify({"status": "created (dummy)"}), 200

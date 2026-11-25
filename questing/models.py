@@ -9,6 +9,7 @@ class User(db.Model):
     username = db.Column(db.String(80), nullable=False, unique=True)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), server_default=func.now(), nullable=False)
+    role = db.Column(db.String(50), nullable=False, default="user")
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
