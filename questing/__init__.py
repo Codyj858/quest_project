@@ -2,7 +2,7 @@ from .extensions import db, migrate
 from flask import Flask
 from config import DevelopmentConfig, TestingConfig, ProductionConfig
 
-def create_app(config_name):
+def create_app_with_config(config_name):
     app = Flask(__name__)
     if config_name == "development":
         app.config.from_object(DevelopmentConfig) 
@@ -28,3 +28,7 @@ def create_app(config_name):
     from . import models
 
     return app
+
+def create_app():
+    config_name = "development"
+    return create_app_with_config(config_name)

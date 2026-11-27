@@ -44,3 +44,10 @@ def require_auth(f):
 @require_auth
 def create_quest():
     return jsonify({"status": "created (dummy)"}), 200
+
+@quests_bp.route("/admin/test", methods=["GET"])
+@require_auth
+def ping_admin():
+    if g.role != "admin":
+        return jsonify({"error": "Admin access required"}), 403
+    return jsonify({"status": "admin ok"}), 200
