@@ -80,7 +80,7 @@ def login():
      payload = {
           "sub": str(user.id),
           "role": user.role,
-          "exp": int(exp.timestamp())
+          "exp": int(exp.timestamp()),
      }
 
      secret = current_app.config["JWT_SECRET_KEY"]
