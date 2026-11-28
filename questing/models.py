@@ -1,5 +1,5 @@
 from .extensions import db
-from sqlalchemy import func
+from sqlalchemy import func, ForeignKey
 from werkzeug.security import generate_password_hash, check_password_hash
 
 
@@ -15,3 +15,12 @@ class User(db.Model):
         self.password_hash = generate_password_hash(password)
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)
+
+class Quest(db.Model):
+    __tablename__ = "quests"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    objective = db.Column(db.String(50), nullable=False)
+    description = db.Column(db.String(300), nullable=False)
+    status = db.Column(db.String(50), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), server_default=func.now(), nullable=False)
