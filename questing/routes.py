@@ -98,7 +98,55 @@ def get_quest(quest_id):
             "status": quest.status,
             "created_at": quest.created_at.isoformat()
         }), 200
+
+@quests_bp.route("/quests/<int:quest_id>", methods=["PATCH"])
+@require_auth
+def update_quest(quest_id):
+    quest = Quest.query.get(quest_id)
+    if quest is None:
+          return jsonify({"error": "missing or invalid quest"}), 404
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "a JSON body is required"}), 400
      
+    updated = False
+    if "description" in data:
+        quest.description = data["description"]
+        updated = True
+    if "objective" in data:
+         quest.objective = data["objective"]
+         updated = True
+    if "status" in data:
+         quest.status = data["status"]
+         updated = True
+     
+    if not updated:
+        return jsonify({"error": "No valid fields to update"}), 400
+     
+    db.session.commit()
+
+    return jsonify({
+                "id": quest.id,
+                "user_id": quest.user_id,
+                "objective": quest.objective,
+                "description": quest.description,
+                "status": quest.status,
+                "created_at": quest.created_at.isoformat()
+            }), 200
+
+
+@quests_bp.route("/quests/<int:quest_id>", methods=["DELETE"])
+@require_auth
+def delete_quest(quest_id):
+    quest = Quest.query.get(quest_id)
+    if quest is None:
+        return jsonify({"error": "missing or invalid quest"}), 404
+    
+    db.session.delete(quest)
+    db.session.commit()
+
+    return "", 204
+
 
 
 @quests_bp.route("/admin/test", methods=["GET"])
