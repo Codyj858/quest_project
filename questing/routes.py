@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request, g, current_app
 from functools import wraps
 import jwt
+from questing.models import db, User, Quest
 
 quests_bp = Blueprint("quests", __name__)
 
@@ -43,7 +44,46 @@ def require_auth(f):
 @quests_bp.route("/quests", methods=["POST"])
 @require_auth
 def create_quest():
-    return jsonify({"status": "created (dummy)"}), 200
+    data = request.get_json() or {}
+    if not data.get("objective") or not data.get("description") or not data.get("status"):
+            return jsonify({"error": "objective, description, and status are required"}), 400
+    quest = Quest(
+        user_id=g.user_id,
+        objective=data["objective"],
+        description=data["description"],
+        status=data["status"]
+    )
+
+    db.session.add(quest)
+    db.session.commit()
+
+    return jsonify({
+        "id": quest.id,
+        "user_id": quest.user_id,
+        "objective": quest.objective,
+        "description": quest.description,
+        "status": quest.status,
+        "created_at": quest.created_at.isoformat()
+    }), 201
+
+@quests_bp.route("/quests", methods=["GET"])
+@require_auth
+def list_quests():
+    user_id = g.user_id
+
+    quests = Quest.query.filter_by(user_id=g.user_id).all()
+
+    quest_list = []
+    for quest in quests:
+            quest_list.append({
+                "id": quest.id,
+                "user_id": quest.user_id,
+                "objective": quest.objective,
+                "description": quest.description,
+                "status": quest.status,
+            })
+    return jsonify(quest_list), 200
+
 
 @quests_bp.route("/admin/test", methods=["GET"])
 @require_auth
