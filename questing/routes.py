@@ -90,6 +90,8 @@ def get_quest(quest_id):
     quest = Quest.query.get(quest_id)
     if quest is None:
         return jsonify({"error": "missing or invalid quest"}), 404
+    elif g.role != "admin" and quest.user_id != g.user_id:
+         return jsonify({"error": "missing or invalid quest"}), 404
     return jsonify({
             "id": quest.id,
             "user_id": quest.user_id,
@@ -105,6 +107,8 @@ def update_quest(quest_id):
     quest = Quest.query.get(quest_id)
     if quest is None:
           return jsonify({"error": "missing or invalid quest"}), 404
+    elif g.role != "admin" and quest.user_id != g.user_id:
+         return jsonify({"error": "missing or invalid quest"}), 404
     data = request.get_json()
     if not data:
         return jsonify({"error": "a JSON body is required"}), 400
@@ -141,6 +145,8 @@ def delete_quest(quest_id):
     quest = Quest.query.get(quest_id)
     if quest is None:
         return jsonify({"error": "missing or invalid quest"}), 404
+    elif g.role != "admin" and quest.user_id != g.user_id:
+         return jsonify({"error": "missing or invalid quest"}), 404
     
     db.session.delete(quest)
     db.session.commit()
