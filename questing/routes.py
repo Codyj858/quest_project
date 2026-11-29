@@ -84,6 +84,22 @@ def list_quests():
             })
     return jsonify(quest_list), 200
 
+@quests_bp.route("/quests/<int:quest_id>", methods=["GET"])
+@require_auth
+def get_quest(quest_id):
+    quest = Quest.query.get(quest_id)
+    if quest is None:
+        return jsonify({"error": "missing or invalid quest"}), 404
+    return jsonify({
+            "id": quest.id,
+            "user_id": quest.user_id,
+            "objective": quest.objective,
+            "description": quest.description,
+            "status": quest.status,
+            "created_at": quest.created_at.isoformat()
+        }), 200
+     
+
 
 @quests_bp.route("/admin/test", methods=["GET"])
 @require_auth
