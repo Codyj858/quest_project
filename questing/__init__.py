@@ -19,9 +19,11 @@ def create_app_with_config(config_name):
     migrate.init_app(app, db)
 
     from .routes import quests_bp
+    from .admin_routes import admin_bp
     from .auth_routes import auth_bp
     from .user_routes import users_bp
     app.register_blueprint(quests_bp)
+    app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(auth_bp)
     app.register_blueprint(users_bp, url_prefix="/users")
 

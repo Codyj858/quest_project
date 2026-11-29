@@ -68,5 +68,3 @@ def update_my_profile():
         "username": user.username,
         "created_at": user.created_at.isoformat()
     }), 200
-
-    
