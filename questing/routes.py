@@ -90,8 +90,30 @@ def create_quest():
 @require_auth
 def list_quests():
     user_id = g.user_id
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 10, type=int)
+    if page <= 0 or per_page <= 0 or per_page > 50:
+         return jsonify({
+              "error": {
+                   "code": "INVALID_PAGINATION",
+                   "message": "page and per_page must be postive integers, per_page at most 50"
+              }
+         }), 400
+         
+    base_query = Quest.query.filter_by(user_id=g.user_id).order_by(Quest.id)
 
-    quests = Quest.query.filter_by(user_id=g.user_id).all()
+    total = base_query.count()
+    if total == 0:
+         pages = 0
+    else:
+         pages = (total + per_page - 1) // per_page
+
+    quests = (
+         base_query
+            .offset((page - 1) * per_page)
+            .limit(per_page)
+            .all()
+    )
 
     quest_list = []
     for quest in quests:
@@ -102,7 +124,13 @@ def list_quests():
                 "description": quest.description,
                 "status": quest.status,
             })
-    return jsonify(quest_list), 200
+    return jsonify({
+         "page": page,
+         "per_page": per_page,
+         "total": total,
+         "pages": pages,
+         "items": quest_list
+    }), 200
 
 @quests_bp.route("/quests/<int:quest_id>", methods=["GET"])
 @require_auth
