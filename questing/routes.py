@@ -15,7 +15,12 @@ def require_auth(f):
     def wrapper(*args, **kwargs):
         auth_header = request.headers.get("Authorization", "")
         if not auth_header.lower().startswith("bearer "):
-            return jsonify({"error": "Missing or invalid token"}), 401
+            return jsonify({
+                 "error": {
+                      "code": "AUTHENTICATION_REQUIRED",
+                      "message": "missing or invalid token"
+                 }
+            }), 401
 
         token = auth_header.split(" ", 1)[1]
 
@@ -30,10 +35,20 @@ def require_auth(f):
         
         except jwt.ExpiredSignatureError as e:
             print("JWT EXPIRED:", repr(e))
-            return jsonify({"error": "Token has expired. Please log in again."}), 401
+            return jsonify({
+                 "error": {
+                      "code": "AUTHENTICATION_REQUIRED",
+                      "message": "token has expired. Please log in again"
+                 }
+            }), 401
         except jwt.InvalidTokenError as e:
             print("JWT ERROR:", repr(e))
-            return jsonify({"error": "Invalid token"}), 401
+            return jsonify({
+                 "error": {
+                      "code": "AUTHENTICATION_REQUIRED",
+                      "message": "invalid token"
+                 }
+            }), 401
         g.user_id = int(payload.get("sub"))
         g.role = payload.get("role")
 
@@ -46,7 +61,12 @@ def require_auth(f):
 def create_quest():
     data = request.get_json() or {}
     if not data.get("objective") or not data.get("description") or not data.get("status"):
-            return jsonify({"error": "objective, description, and status are required"}), 400
+            return jsonify({
+                 "error": {
+                      "code": "INVALID_BODY",
+                      "message": "a JSON body is required"
+                 }
+            }), 400
     quest = Quest(
         user_id=g.user_id,
         objective=data["objective"],
@@ -89,9 +109,19 @@ def list_quests():
 def get_quest(quest_id):
     quest = Quest.query.get(quest_id)
     if quest is None:
-        return jsonify({"error": "missing or invalid quest"}), 404
+        return jsonify({
+             "error": {
+                  "code": "QUEST_NOT_FOUND",
+                  "message": "missing or invalid quest"
+             }
+        }), 404
     elif g.role != "admin" and quest.user_id != g.user_id:
-         return jsonify({"error": "missing or invalid quest"}), 404
+         return jsonify({
+              "error": {
+                   "code": "FORBIDDEN_QUEST_ACCESS",
+                   "message": "missing or invalid quest"
+              }
+         }), 403
     return jsonify({
             "id": quest.id,
             "user_id": quest.user_id,
@@ -106,12 +136,27 @@ def get_quest(quest_id):
 def update_quest(quest_id):
     quest = Quest.query.get(quest_id)
     if quest is None:
-          return jsonify({"error": "missing or invalid quest"}), 404
+          return jsonify({
+               "error": {
+                    "code": "QUEST_NOT_FOUND",
+                    "message": "missing or invalid quest"
+               }
+          }), 404
     elif g.role != "admin" and quest.user_id != g.user_id:
-         return jsonify({"error": "missing or invalid quest"}), 404
+         return jsonify({
+                "error": {
+                        "code": "FORBIDDEN_QUEST_ACCESS",
+                        "message": "missing or invalid quest"
+                }
+            }), 403
     data = request.get_json()
     if not data:
-        return jsonify({"error": "a JSON body is required"}), 400
+        return jsonify({
+             "error": {
+                  "code": "INVALID_BODY",
+                  "message": "a JSON body is required"
+             }
+        }), 400
      
     updated = False
     if "description" in data:
@@ -125,7 +170,12 @@ def update_quest(quest_id):
          updated = True
      
     if not updated:
-        return jsonify({"error": "No valid fields to update"}), 400
+        return jsonify({
+             "error": {
+                  "code": "INVALID_BODY",
+                  "message": "no valid fields to update"
+             }
+        }), 400
      
     db.session.commit()
 
@@ -144,9 +194,19 @@ def update_quest(quest_id):
 def delete_quest(quest_id):
     quest = Quest.query.get(quest_id)
     if quest is None:
-        return jsonify({"error": "missing or invalid quest"}), 404
+        return jsonify({
+                "error": {
+                    "code": "QUEST_NOT_FOUND",
+                    "message": "missing or invalid quest"
+                }
+            }), 404
     elif g.role != "admin" and quest.user_id != g.user_id:
-         return jsonify({"error": "missing or invalid quest"}), 404
+            return jsonify({
+                "error": {
+                        "code": "FORBIDDEN_QUEST_ACCESS",
+                        "message": "missing or invalid quest"
+                }
+            }), 403
     
     db.session.delete(quest)
     db.session.commit()
@@ -159,5 +219,10 @@ def delete_quest(quest_id):
 @require_auth
 def ping_admin():
     if g.role != "admin":
-        return jsonify({"error": "Admin access required"}), 403
+        return jsonify({
+             "error": {
+                  "code": "FORBIDDEN",
+                  "message": "admin access required"
+             }
+        }), 403
     return jsonify({"status": "admin ok"}), 200

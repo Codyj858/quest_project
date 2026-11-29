@@ -12,7 +12,12 @@ def get_my_profile():
 
     user = User.query.get(user_id)
     if user is None:
-        return jsonify({"error": "User not found"}), 404
+        return jsonify({
+            "error": {
+                "code": "USER_NOT_FOUND",
+                "message": "user not found"
+            }
+        }), 404
 
     return jsonify({
         "id": user.id,
@@ -27,11 +32,21 @@ def update_my_profile():
 
     user = User.query.get(user_id)
     if user is None:
-        return jsonify({"error": "User not found"}), 404
+        return jsonify({
+            "error": {
+                "code": "USER_NOT_FOUND",
+                "message": "user not found"
+            }
+        }), 404
 
     data = request.get_json(silent=True)
     if not data:
-        return jsonify({"error": "a JSON body is required"}), 400
+        return jsonify({
+            "error": {
+                "code": "INVALID_BODY",
+                "message": "a JSON body is required"
+            }
+        }), 400
 
     updated = False
     if "username" in data:
@@ -39,7 +54,12 @@ def update_my_profile():
         updated = True
 
     if not updated:
-        return jsonify({"error": "No valid fields to update"}), 400
+        return jsonify({
+            "error": {
+                "code": "INVALID_BODY",
+                "message": "no valid fields to update"
+            }
+        }), 400
 
     db.session.commit()
 
