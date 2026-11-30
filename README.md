@@ -29,3 +29,16 @@ FLASK_TESTING=0
 by default, the app uses a local SQLite database at `instance/dev.db` when `DATABASE_URL` is not set.
 
 A migration workflow with Flask-Migrate is installed but not initialized yet (no `migrations/` folder). You can work against the default SQLite dev database for now.
+
+## Running the app with Docker Compose (Postgres)
+
+### 1. Prerequisites
+
+- Docker and Docker Compose installed
+
+### 2. Clone and environment setup
+
+```bash
+git clone https://github.com/Codyj858/quest_project.git
+cd quest_project
+cp .env.example .env

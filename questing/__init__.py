@@ -84,3 +84,6 @@ def create_app_with_config(config_name):
 def create_app():
     config_name = "development"
     return create_app_with_config(config_name)
+def create_production_app():
+    return create_app_with_config("production")
+app = create_production_app()

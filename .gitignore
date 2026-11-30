@@ -3,4 +3,4 @@ __pycache__/
 venv/
 instance/*.db
 dev_custom.db
-check_db.py
+check_db.py.env

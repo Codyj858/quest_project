@@ -12,11 +12,10 @@ class Config:
     INTERNAL_SERVICE_TOKEN = os.environ.get("INTERNAL_SERVICE_TOKEN")
     CACHE_TYPE = "SimpleCache"
     CACHE_DEFAULT_TIMEOUT = 60
-    DATABASE_URL = os.getenv("DATABASE_URL")
 
 class DevelopmentConfig(Config):
     DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
-    SQLALCHEMY_DATABASE_URI = Config.DATABASE_URL or "sqlite:///dev.db"
+    SQLALCHEMY_DATABASE_URI = os.getenv("SQLALCHEMY_DATABASE_URI", "sqlite:///dev.db")
 
 class TestingConfig(Config):
     TESTING = os.getenv("FLASK_TESTING", "1") == "1"
@@ -24,4 +23,4 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
-    SQLALCHEMY_DATABASE_URI = "sqlite:///dev.db"
+    SQLALCHEMY_DATABASE_URI = os.getenv("SQLALCHEMY_DATABASE_URI")
